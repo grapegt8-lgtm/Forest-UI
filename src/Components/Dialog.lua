@@ -172,7 +172,7 @@ function Dialog:Create()
 		})
 
 		Creator.AddSignal(BtnFrame.MouseButton1Click, function()
-			ForestUI.require("_init"):SafeCallback(Callback)
+			require(Root):SafeCallback(Callback)
 			pcall(function()
 				NewDialog:Close()
 			end)

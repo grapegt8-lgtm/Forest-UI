@@ -36,7 +36,7 @@ return function(Config)
 	Window.TabWidth = Config.TabWidth
 
 	local Selector = New("Frame", {
-		Size = UDim2.fromOffset(4, 0),
+		Size = UDim2.fromOffset(3, 0),
 		BackgroundColor3 = Color3.fromRGB(16, 185, 129),
 		Position = UDim2.fromOffset(0, 17),
 		AnchorPoint = Vector2.new(0, 0.5),
@@ -45,7 +45,11 @@ return function(Config)
 		},
 	}, {
 		New("UICorner", {
-			CornerRadius = UDim.new(0, 2),
+			CornerRadius = UDim.new(1, 0),
+		}),
+		New("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.fromRGB(16, 185, 129), Color3.fromRGB(6, 120, 80)),
 		}),
 	})
 
@@ -83,11 +87,11 @@ return function(Config)
 		RichText = true,
 		Text = "Tab",
 		TextTransparency = 0,
-		FontFace = Font.new("rbxassetid://12187365364", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal),
-		TextSize = 28,
+		FontFace = Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold, Enum.FontStyle.Normal),
+		TextSize = 26,
 		TextXAlignment = "Left",
 		TextYAlignment = "Center",
-		Size = UDim2.new(1, -16, 0, 28),
+		Size = UDim2.new(1, -16, 0, 30),
 		Position = UDim2.fromOffset(Window.TabWidth + 26, 56),
 		BackgroundTransparency = 1,
 		ThemeTag = {
@@ -119,7 +123,6 @@ return function(Config)
 		Size = Window.Size,
 		Position = Window.Position,
 		Parent = Config.Parent,
-		ClipsDescendants = true,
 	}, {
 		Window.AcrylicPaint.Frame,
 		Window.TabDisplay,
@@ -127,7 +130,7 @@ return function(Config)
 		TabFrame,
 		ResizeStartFrame,
 		New("UIStroke", {
-			Thickness = 1.5,
+			Thickness = 1,
 			ThemeTag = {
 				Color = "Accent",
 			},

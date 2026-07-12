@@ -1823,7 +1823,7 @@ function Dialog:Create()
 		})
 
 		Creator.AddSignal(BtnFrame.MouseButton1Click, function()
-			ForestUI.ForestUI.require(""_init""):SafeCallback(Callback)
+			ForestUI.require("_init"):SafeCallback(Callback)
 			pcall(function()
 				NewDialog:Close()
 			end)
@@ -1906,7 +1906,7 @@ return function(Title, Desc, Parent, Hover)
 	})
 
 	Element.Border = New("UIStroke", {
-		Transparency = 0.5,
+		Transparency = 0.6,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 		Color = Color3.fromRGB(0, 0, 0),
 		ThemeTag = {
@@ -1916,7 +1916,7 @@ return function(Title, Desc, Parent, Hover)
 
 	Element.Frame = New("TextButton", {
 		Size = UDim2.new(1, 0, 0, 0),
-		BackgroundTransparency = 0.89,
+		BackgroundTransparency = 0.88,
 		BackgroundColor3 = Color3.fromRGB(130, 130, 130),
 		Parent = Parent,
 		AutomaticSize = Enum.AutomaticSize.Y,
@@ -1928,7 +1928,7 @@ return function(Title, Desc, Parent, Hover)
 		},
 	}, {
 		New("UICorner", {
-			CornerRadius = UDim.new(0, 4),
+			CornerRadius = UDim.new(0, 6),
 		}),
 		Element.Border,
 		Element.LabelHolder,
@@ -2204,7 +2204,7 @@ return function(Title, Parent)
 
 	Section.Container = New("Frame", {
 		Size = UDim2.new(1, 0, 0, 26),
-		Position = UDim2.fromOffset(0, 24),
+		Position = UDim2.fromOffset(0, 28),
 		BackgroundTransparency = 1,
 	}, {
 		Section.Layout,
@@ -2216,16 +2216,32 @@ return function(Title, Parent)
 		LayoutOrder = 7,
 		Parent = Parent,
 	}, {
+		New("UIListLayout", {
+			Padding = UDim.new(0, 6),
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+		}),
+		New("Frame", {
+			Size = UDim2.new(0, 3, 0, 14),
+			BackgroundColor3 = Color3.fromRGB(16, 185, 129),
+			LayoutOrder = 0,
+		}, {
+			New("UICorner", {
+				CornerRadius = UDim.new(1, 0),
+			}),
+		}),
 		New("TextLabel", {
 			RichText = true,
 			Text = Title,
 			TextTransparency = 0,
-			FontFace = Font.new("rbxassetid://12187365364", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal),
-			TextSize = 18,
+			LayoutOrder = 1,
+			FontFace = Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold, Enum.FontStyle.Normal),
+			TextSize = 15,
 			TextXAlignment = "Left",
 			TextYAlignment = "Center",
 			Size = UDim2.new(1, -16, 0, 18),
 			Position = UDim2.fromOffset(0, 2),
+			BackgroundTransparency = 1,
 			ThemeTag = {
 				TextColor3 = "Text",
 			},
@@ -2235,7 +2251,7 @@ return function(Title, Parent)
 
 	Creator.AddSignal(Section.Layout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
 		Section.Container.Size = UDim2.new(1, 0, 0, Section.Layout.AbsoluteContentSize.Y)
-		Section.Root.Size = UDim2.new(1, 0, 0, Section.Layout.AbsoluteContentSize.Y + 25)
+		Section.Root.Size = UDim2.new(1, 0, 0, Section.Layout.AbsoluteContentSize.Y + 32)
 	end)
 	return Section
 end
@@ -2293,7 +2309,7 @@ function TabModule:New(Title, Icon, Parent)
 	end
 
 	Tab.Frame = New("TextButton", {
-		Size = UDim2.new(1, 0, 0, 34),
+		Size = UDim2.new(1, -8, 0, 36),
 		BackgroundTransparency = 1,
 		Parent = Parent,
 		ThemeTag = {
@@ -2305,17 +2321,17 @@ function TabModule:New(Title, Icon, Parent)
 		}),
 		New("TextLabel", {
 			AnchorPoint = Vector2.new(0, 0.5),
-			Position = Icon and UDim2.new(0, 30, 0.5, 0) or UDim2.new(0, 12, 0.5, 0),
+			Position = Icon and UDim2.new(0, 32, 0.5, 0) or UDim2.new(0, 12, 0.5, 0),
 			Text = Title,
 			RichText = true,
 			TextColor3 = Color3.fromRGB(255, 255, 255),
 			TextTransparency = 0,
 			FontFace = Font.new(
-				"rbxasset://fonts/families/GothamSSm.json",
-				Enum.FontWeight.Regular,
+				"rbxassetid://12187365364",
+				Enum.FontWeight.Medium,
 				Enum.FontStyle.Normal
 			),
-			TextSize = 12,
+			TextSize = 13,
 			TextXAlignment = "Left",
 			TextYAlignment = "Center",
 			Size = UDim2.new(1, -12, 1, 0),
@@ -2327,7 +2343,7 @@ function TabModule:New(Title, Icon, Parent)
 		New("ImageLabel", {
 			AnchorPoint = Vector2.new(0, 0.5),
 			Size = UDim2.fromOffset(16, 16),
-			Position = UDim2.new(0, 8, 0.5, 0),
+			Position = UDim2.new(0, 10, 0.5, 0),
 			BackgroundTransparency = 1,
 			Image = Icon and Icon or nil,
 			ThemeTag = {
@@ -2636,7 +2652,7 @@ return function(Config)
 	end
 
 	TitleBar.Frame = New("Frame", {
-		Size = UDim2.new(1, 0, 0, 42),
+		Size = UDim2.new(1, 0, 0, 44),
 		BackgroundTransparency = 1,
 		Parent = Config.Parent,
 	}, {
@@ -2649,16 +2665,27 @@ return function(Config)
 				Padding = UDim.new(0, 5),
 				FillDirection = Enum.FillDirection.Horizontal,
 				SortOrder = Enum.SortOrder.LayoutOrder,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+			}),
+			New("Frame", {
+				Size = UDim2.new(0, 3, 1, -8),
+				BackgroundColor3 = Color3.fromRGB(16, 185, 129),
+				LayoutOrder = 0,
+			}, {
+				New("UICorner", {
+					CornerRadius = UDim.new(1, 0),
+				}),
 			}),
 			New("TextLabel", {
 				RichText = true,
 				Text = Config.Title,
+				LayoutOrder = 1,
 				FontFace = Font.new(
-					"rbxasset://fonts/families/GothamSSm.json",
-					Enum.FontWeight.Regular,
+					"rbxassetid://12187365364",
+					Enum.FontWeight.Bold,
 					Enum.FontStyle.Normal
 				),
-				TextSize = 12,
+				TextSize = 13,
 				TextXAlignment = "Left",
 				TextYAlignment = "Center",
 				Size = UDim2.fromScale(0, 1),
@@ -2671,25 +2698,26 @@ return function(Config)
 			New("TextLabel", {
 				RichText = true,
 				Text = Config.SubTitle,
-				TextTransparency = 0.4,
+				LayoutOrder = 2,
+				TextTransparency = 0.3,
 				FontFace = Font.new(
-					"rbxasset://fonts/families/GothamSSm.json",
-					Enum.FontWeight.Regular,
+					"rbxassetid://12187365364",
+					Enum.FontWeight.Medium,
 					Enum.FontStyle.Normal
 				),
-				TextSize = 12,
+				TextSize = 11,
 				TextXAlignment = "Left",
 				TextYAlignment = "Center",
 				Size = UDim2.fromScale(0, 1),
 				AutomaticSize = Enum.AutomaticSize.X,
 				BackgroundTransparency = 1,
 				ThemeTag = {
-					TextColor3 = "Text",
+					TextColor3 = "SubText",
 				},
 			}),
 		}),
 		New("Frame", {
-			BackgroundTransparency = 0.5,
+			BackgroundTransparency = 0.6,
 			Size = UDim2.new(1, 0, 0, 1),
 			Position = UDim2.new(0, 0, 1, 0),
 			ThemeTag = {
@@ -2764,7 +2792,7 @@ return function(Config)
 	Window.TabWidth = Config.TabWidth
 
 	local Selector = New("Frame", {
-		Size = UDim2.fromOffset(4, 0),
+		Size = UDim2.fromOffset(3, 0),
 		BackgroundColor3 = Color3.fromRGB(16, 185, 129),
 		Position = UDim2.fromOffset(0, 17),
 		AnchorPoint = Vector2.new(0, 0.5),
@@ -2773,7 +2801,11 @@ return function(Config)
 		},
 	}, {
 		New("UICorner", {
-			CornerRadius = UDim.new(0, 2),
+			CornerRadius = UDim.new(1, 0),
+		}),
+		New("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.fromRGB(16, 185, 129), Color3.fromRGB(6, 120, 80)),
 		}),
 	})
 
@@ -2811,11 +2843,11 @@ return function(Config)
 		RichText = true,
 		Text = "Tab",
 		TextTransparency = 0,
-		FontFace = Font.new("rbxassetid://12187365364", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal),
-		TextSize = 28,
+		FontFace = Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold, Enum.FontStyle.Normal),
+		TextSize = 26,
 		TextXAlignment = "Left",
 		TextYAlignment = "Center",
-		Size = UDim2.new(1, -16, 0, 28),
+		Size = UDim2.new(1, -16, 0, 30),
 		Position = UDim2.fromOffset(Window.TabWidth + 26, 56),
 		BackgroundTransparency = 1,
 		ThemeTag = {
@@ -2847,7 +2879,6 @@ return function(Config)
 		Size = Window.Size,
 		Position = Window.Position,
 		Parent = Config.Parent,
-		ClipsDescendants = true,
 	}, {
 		Window.AcrylicPaint.Frame,
 		Window.TabDisplay,
@@ -2855,7 +2886,7 @@ return function(Config)
 		TabFrame,
 		ResizeStartFrame,
 		New("UIStroke", {
-			Thickness = 1.5,
+			Thickness = 1,
 			ThemeTag = {
 				Color = "Accent",
 			},

@@ -67,7 +67,7 @@ return function(Config)
 	end
 
 	TitleBar.Frame = New("Frame", {
-		Size = UDim2.new(1, 0, 0, 42),
+		Size = UDim2.new(1, 0, 0, 44),
 		BackgroundTransparency = 1,
 		Parent = Config.Parent,
 	}, {
@@ -80,16 +80,27 @@ return function(Config)
 				Padding = UDim.new(0, 5),
 				FillDirection = Enum.FillDirection.Horizontal,
 				SortOrder = Enum.SortOrder.LayoutOrder,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+			}),
+			New("Frame", {
+				Size = UDim2.new(0, 3, 1, -8),
+				BackgroundColor3 = Color3.fromRGB(16, 185, 129),
+				LayoutOrder = 0,
+			}, {
+				New("UICorner", {
+					CornerRadius = UDim.new(1, 0),
+				}),
 			}),
 			New("TextLabel", {
 				RichText = true,
 				Text = Config.Title,
+				LayoutOrder = 1,
 				FontFace = Font.new(
-					"rbxasset://fonts/families/GothamSSm.json",
-					Enum.FontWeight.Regular,
+					"rbxassetid://12187365364",
+					Enum.FontWeight.Bold,
 					Enum.FontStyle.Normal
 				),
-				TextSize = 12,
+				TextSize = 13,
 				TextXAlignment = "Left",
 				TextYAlignment = "Center",
 				Size = UDim2.fromScale(0, 1),
@@ -102,25 +113,26 @@ return function(Config)
 			New("TextLabel", {
 				RichText = true,
 				Text = Config.SubTitle,
-				TextTransparency = 0.4,
+				LayoutOrder = 2,
+				TextTransparency = 0.3,
 				FontFace = Font.new(
-					"rbxasset://fonts/families/GothamSSm.json",
-					Enum.FontWeight.Regular,
+					"rbxassetid://12187365364",
+					Enum.FontWeight.Medium,
 					Enum.FontStyle.Normal
 				),
-				TextSize = 12,
+				TextSize = 11,
 				TextXAlignment = "Left",
 				TextYAlignment = "Center",
 				Size = UDim2.fromScale(0, 1),
 				AutomaticSize = Enum.AutomaticSize.X,
 				BackgroundTransparency = 1,
 				ThemeTag = {
-					TextColor3 = "Text",
+					TextColor3 = "SubText",
 				},
 			}),
 		}),
 		New("Frame", {
-			BackgroundTransparency = 0.5,
+			BackgroundTransparency = 0.6,
 			Size = UDim2.new(1, 0, 0, 1),
 			Position = UDim2.new(0, 0, 1, 0),
 			ThemeTag = {
