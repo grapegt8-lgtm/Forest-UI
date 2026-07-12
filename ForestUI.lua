@@ -32,15 +32,13 @@ end
 ForestUI.register("_init", function()
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
-local LocalPlayer = game:GetService("Players").LocalPlayer
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
-local Stats = game:GetService("Stats")
-local StarterGui = game:GetService("StarterGui")
-local MarketplaceService = game:GetService("MarketplaceService")
 local TeleportService = game:GetService("TeleportService")
-local Teams = game:GetService("Teams")
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
 
 local Creator = ForestUI.require("Creator")
 local ElementsTable = ForestUI.require("Elements")
@@ -51,10 +49,15 @@ local New = Creator.New
 
 local ProtectGui = protectgui or (syn and syn.protect_gui) or function() end
 local GUI = New("ScreenGui", {
-	Parent = RunService:IsStudio() and LocalPlayer.PlayerGui or game:GetService("CoreGui"),
+	Parent = RunService:IsStudio() and (LocalPlayer and LocalPlayer.PlayerGui or game:GetService("CoreGui")) or game:GetService("CoreGui"),
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 })
 ProtectGui(GUI)
 NotificationModule:Init(GUI)
+
+local StatsService = nil
+pcall(function() StatsService = game:GetService("Stats") end)
 
 local Library = {
 	Version = "2.0.0",
@@ -81,7 +84,31 @@ local Library = {
 	WatermarkEnabled = false,
 	LoadingScreen = nil,
 	AntiAfkConnection = nil,
+	_antiAfkConnections = {},
+	_teamEspConnections = {},
+	_espConnections = {},
+	_cachedFps = 60,
+	_lastFpsTime = os.clock(),
 }
+
+local function SafeGetPing()
+	if not StatsService then return 0 end
+	local ok, val = pcall(function()
+		return StatsService.Network.ServerStatsItem["Data Ping"]:GetValue()
+	end)
+	return ok and math.floor(val) or 0
+end
+
+pcall(function()
+	RunService.RenderStepped:Connect(function(dt)
+		local now = os.clock()
+		local elapsed = now - Library._lastFpsTime
+		if elapsed >= 0.5 then
+			Library._cachedFps = math.floor(1 / (elapsed / math.max(1, math.floor(elapsed * 60))))
+			Library._lastFpsTime = now
+		end
+	end)
+end)
 
 function Library:SafeCallback(Function, ...)
 	if not Function then
@@ -186,13 +213,22 @@ function Library:Destroy()
 	if Library.Window then
 		Library.Unloaded = true
 		if Library.UseAcrylic then
-			Library.Window.AcrylicPaint.Model:Destroy()
+			pcall(function() Library.Window.AcrylicPaint.Model:Destroy() end)
 		end
 		if Library.Watermark then
 			pcall(function() Library.Watermark:Destroy() end)
 		end
 		if Library.AntiAfkConnection then
-			Library.AntiAfkConnection:Disconnect()
+			pcall(function() Library.AntiAfkConnection:Disconnect() end)
+		end
+		for _, conn in ipairs(Library._antiAfkConnections) do
+			pcall(function() conn:Disconnect() end)
+		end
+		for _, conn in ipairs(Library._teamEspConnections) do
+			pcall(function() conn:Disconnect() end)
+		end
+		for _, conn in ipairs(Library._espConnections) do
+			pcall(function() conn:Disconnect() end)
 		end
 		Creator.Disconnect()
 		Library.GUI:Destroy()
@@ -279,26 +315,27 @@ function Library:ToggleWatermark(Enabled)
 	task.spawn(function()
 		while not Library.Unloaded do
 			task.wait(0.5)
-			if Library.Watermark and Library.WatermarkEnabled then
-				local FPS = math.floor(1 / RunService.RenderStepped:Wait())
-				local Ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue())
-				local Players = #game.Players:GetPlayers()
-				local MaxPlayers = game.Players.MaxPlayers
+			pcall(function()
+				if Library.Watermark and Library.WatermarkEnabled then
+					local FPS = Library._cachedFps
+					local Ping = SafeGetPing()
+					local PlayersCount = #Players:GetPlayers()
+					local MaxPlayers = Players.MaxPlayers
 
-				local ServerName = game.PlaceId .. " | " .. game.JobId:sub(1, 8)
-				local Text = string.format(
-					"Forest UI v%s  |  %s  |  %d FPS  |  %dms  |  %d/%d Players",
-					Library.Version,
-					LocalPlayer.Name,
-					FPS,
-					Ping,
-					Players,
-					MaxPlayers
-				)
+					local Text = string.format(
+						"Forest UI v%s  |  %s  |  %d FPS  |  %dms  |  %d/%d Players",
+						Library.Version,
+						LocalPlayer.Name,
+						FPS,
+						Ping,
+						PlayersCount,
+						MaxPlayers
+					)
 
-				Library.Watermark.Label.Text = Text
-				Library.Watermark.Size = UDim2.new(0, Library.Watermark.Label.TextBounds.X + 20, 0, 28)
-			end
+					Library.Watermark.Label.Text = Text
+					Library.Watermark.Size = UDim2.new(0, Library.Watermark.Label.TextBounds.X + 20, 0, 28)
+				end
+			end)
 		end
 	end)
 end
@@ -310,8 +347,10 @@ function Library:ShowLoadingScreen(Config)
 	local SubTitle = Config.SubTitle or "Loading..."
 
 	local LoadingGui = New("ScreenGui", {
-		Parent = RunService:IsStudio() and LocalPlayer.PlayerGui or game:GetService("CoreGui"),
+		Parent = RunService:IsStudio() and (LocalPlayer and LocalPlayer.PlayerGui or game:GetService("CoreGui")) or game:GetService("CoreGui"),
 		DisplayOrder = 100,
+		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
 	ProtectGui(LoadingGui)
 
@@ -394,7 +433,6 @@ function Library:ShowLoadingScreen(Config)
 	TweenService:Create(VersionLabel, TweenInfo.new(0.4, Enum.EasingStyle.Quint), {TextTransparency = 0}):Play()
 	task.wait(0.2)
 
-	local StartTick = tick()
 	TweenService:Create(ProgressBar, TweenInfo.new(Duration, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 		Size = UDim2.new(1, 0, 1, 0)
 	}):Play()
@@ -422,17 +460,7 @@ function Library:GetPlaceId()
 end
 
 function Library:GetPlayerCount()
-	return #game.Players:GetPlayers(), game.Players.MaxPlayers
-end
-
-function Library:GetServerType()
-	if game.PlaceId == 2753915549 then
-		return "Blox Fruits"
-	elseif game.PlaceId == 4441596156 then
-		return "Blox Fruits (New)"
-	else
-		return "Game " .. tostring(game.PlaceId)
-	end
+	return #Players:GetPlayers(), Players.MaxPlayers
 end
 
 function Library:CopyServerId()
@@ -440,6 +468,8 @@ function Library:CopyServerId()
 		setclipboard(game.JobId)
 	elseif (syn and syn.clipboard) then
 		syn.clipboard.set(game.JobId)
+	elseif (writeclipboard) then
+		writeclipboard(game.JobId)
 	end
 	Library:Notify({
 		Title = "Forest UI",
@@ -471,7 +501,7 @@ function Library:ServerHop()
 
 		Library:Notify({
 			Title = "Forest UI",
-			Content = "No alternative servers found. Try again later.",
+			Content = "No alternative servers found.",
 			Duration = 5,
 		})
 	end)
@@ -503,8 +533,7 @@ function Library:ServerInfo()
 	local Info = {
 		ServerId = game.JobId,
 		PlaceId = tostring(game.PlaceId),
-		Players = #game.Players:GetPlayers() .. "/" .. game.Players.MaxPlayers,
-		ServerAge = math.floor(workspace.DistributedGameTime / 60) .. " min",
+		Players = #Players:GetPlayers() .. "/" .. Players.MaxPlayers,
 	}
 
 	local Content = ""
@@ -521,17 +550,36 @@ end
 
 -- ===== ANTI-AFK =====
 function Library:ToggleAntiAfk(Enabled)
+	for _, conn in ipairs(Library._antiAfkConnections) do
+		pcall(function() conn:Disconnect() end)
+	end
+	Library._antiAfkConnections = {}
+
 	if Library.AntiAfkConnection then
-		Library.AntiAfkConnection:Disconnect()
+		pcall(function() Library.AntiAfkConnection:Disconnect() end)
 		Library.AntiAfkConnection = nil
 	end
 
 	if Enabled then
-		local VirtualUser = game:GetService("VirtualUser")
-		Library.AntiAfkConnection = LocalPlayer.Idled:Connect(function()
-			VirtualUser:CaptureController()
-			VirtualUser:ClickButton2(Vector2.new())
+		local vsOk, VirtualUser = pcall(game.GetService, game, "VirtualUser")
+		if not vsOk or not VirtualUser then
+			Library:Notify({
+				Title = "Forest UI",
+				Content = "VirtualUser not available on this executor",
+				Duration = 4,
+			})
+			return
+		end
+
+		local conn = LocalPlayer.Idled:Connect(function()
+			pcall(function()
+				VirtualUser:CaptureController()
+				VirtualUser:ClickButton2(Vector2.new())
+			end)
 		end)
+		Library.AntiAfkConnection = conn
+		table.insert(Library._antiAfkConnections, conn)
+
 		Library:Notify({
 			Title = "Forest UI",
 			Content = "Anti-AFK enabled",
@@ -559,14 +607,14 @@ function Library:CheckForUpdates()
 		if LatestVersion and LatestVersion ~= Library.Version then
 			Library:Notify({
 				Title = "Forest UI",
-				Content = "Update available: " .. LatestVersion .. " (current: " .. Library.Version .. ")",
+				Content = "Update available: " .. LatestVersion,
 				Duration = 10,
 			})
 			return true, LatestVersion
 		else
 			Library:Notify({
 				Title = "Forest UI",
-				Content = "You're up to date! (v" .. Library.Version .. ")",
+				Content = "Up to date (v" .. Library.Version .. ")",
 				Duration = 4,
 			})
 			return false
@@ -583,13 +631,15 @@ end
 
 -- ===== CLIPBOARD =====
 function Library:CopyToClipboard(Text)
-	if setclipboard then
-		setclipboard(Text)
-	elseif (syn and syn.clipboard) then
-		syn.clipboard.set(Text)
-	elseif (writeclipboard) then
-		writeclipboard(Text)
-	end
+	pcall(function()
+		if setclipboard then
+			setclipboard(Text)
+		elseif (syn and syn.clipboard) then
+			syn.clipboard.set(Text)
+		elseif (writeclipboard) then
+			writeclipboard(Text)
+		end
+	end)
 	Library:Notify({
 		Title = "Forest UI",
 		Content = "Copied to clipboard!",
@@ -598,32 +648,41 @@ function Library:CopyToClipboard(Text)
 end
 
 function Library:ReadClipboard()
-	if getclipboard then
-		return getclipboard()
-	elseif (syn and syn.clipboard) then
-		return syn.clipboard.get()
-	elseif (readclipboard) then
-		return readclipboard()
-	end
-	return ""
+	local ok, result = pcall(function()
+		if getclipboard then
+			return getclipboard()
+		elseif (syn and syn.clipboard) then
+			return syn.clipboard.get()
+		elseif (readclipboard) then
+			return readclipboard()
+		end
+		return ""
+	end)
+	return ok and result or ""
 end
 
 -- ===== PERFORMANCE MONITOR =====
 function Library:GetFps()
-	return math.floor(1 / RunService.RenderStepped:Wait())
+	return Library._cachedFps
 end
 
 function Library:GetPing()
-	return math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue())
+	return SafeGetPing()
 end
 
 function Library:GetMemory()
-	return math.floor(stats():GetMemoryUsageMb())
+	local ok, val = pcall(function()
+		if StatsService and StatsService.GetMemoryUsageMb then
+			return StatsService:GetMemoryUsageMb()
+		end
+		return 0
+	end)
+	return ok and math.floor(val) or 0
 end
 
 -- ===== CHARACTER UTILITIES =====
 function Library:GetCharacter()
-	return LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+	return LocalPlayer and LocalPlayer.Character
 end
 
 function Library:GetHumanoid()
@@ -658,19 +717,20 @@ function Library:SetHipHeight(Height)
 end
 
 function Library:TeleportToPosition(Position)
-	local Root = Library:GetHumanoidRootPart()
-	if Root then
-		Root.CFrame = CFrame.new(Position)
+	local RootPart = Library:GetHumanoidRootPart()
+	if RootPart then
+		RootPart.CFrame = CFrame.new(Position)
 	end
 end
 
 function Library:TeleportToPlayer(PlayerName)
-	for _, Player in ipairs(game.Players:GetPlayers()) do
-		if Player.Name:lower():find(PlayerName:lower()) or Player.DisplayName:lower():find(PlayerName:lower()) then
+	for _, Player in ipairs(Players:GetPlayers()) do
+		if Player ~= LocalPlayer and (Player.Name:lower():find(PlayerName:lower()) or Player.DisplayName:lower():find(PlayerName:lower())) then
 			local TheirChar = Player.Character
+			local TheirRoot = TheirChar and TheirChar:FindFirstChild("HumanoidRootPart")
 			local MyRoot = Library:GetHumanoidRootPart()
-			if TheirChar and TheirChar:FindFirstChild("HumanoidRootPart") and MyRoot then
-				MyRoot.CFrame = TheirChar.HumanoidRootPart.CFrame + Vector3.new(3, 0, 0)
+			if TheirRoot and MyRoot then
+				MyRoot.CFrame = TheirRoot.CFrame + Vector3.new(3, 0, 0)
 				Library:Notify({
 					Title = "Forest UI",
 					Content = "Teleported to " .. Player.Name,
@@ -690,27 +750,27 @@ end
 
 function Library:GetPlayers()
 	local PlayerList = {}
-	for _, Player in ipairs(game.Players:GetPlayers()) do
+	for _, Player in ipairs(Players:GetPlayers()) do
 		table.insert(PlayerList, Player.Name)
 	end
 	return PlayerList
 end
 
 function Library:GetMyTeam()
-	return LocalPlayer.Team and LocalPlayer.Team.Name or "No Team"
+	return LocalPlayer and LocalPlayer.Team and LocalPlayer.Team.Name or "No Team"
 end
 
--- ===== INVENTORY =====
+-- ===== TOOL UTILITIES =====
 function Library:GetTool()
 	local Char = Library:GetCharacter()
-	if Char then
-		return Char:FindFirstChildOfClass("Tool")
-	end
-	return nil
+	return Char and Char:FindFirstChildOfClass("Tool")
 end
 
 function Library:EquipTool(ToolName)
-	for _, Tool in ipairs(LocalPlayer.Backpack:GetChildren()) do
+	if not LocalPlayer then return false end
+	local Backpack = LocalPlayer:FindFirstChild("Backpack")
+	if not Backpack then return false end
+	for _, Tool in ipairs(Backpack:GetChildren()) do
 		if Tool:IsA("Tool") and Tool.Name:lower():find(ToolName:lower()) then
 			local H = Library:GetHumanoid()
 			if H then
@@ -729,7 +789,7 @@ function Library:UnequipTool()
 	end
 end
 
--- ===== ESP (Basic) =====
+-- ===== ESP =====
 Library.ESPObjects = {}
 
 function Library:AddESP(Player, Color)
@@ -739,28 +799,39 @@ function Library:AddESP(Player, Color)
 
 	Color = Color or Color3.fromRGB(16, 185, 129)
 
+	local char = Player.Character
+	if not char then return end
+	local head = char:FindFirstChild("Head")
+
 	local Highlight = Instance.new("Highlight")
 	Highlight.Name = "ForestESP"
 	Highlight.FillColor = Color
 	Highlight.OutlineColor = Color
 	Highlight.FillTransparency = 0.7
 	Highlight.OutlineTransparency = 0
-	Highlight.Adornee = Player.Character
+	Highlight.Adornee = char
 	Highlight.Parent = GUI
 
 	Library.ESPObjects[Player] = Highlight
+
+	local conn = Player.CharacterAdded:Connect(function(newChar)
+		pcall(function()
+			Highlight.Adornee = newChar
+		end)
+	end)
+	table.insert(Library._espConnections, conn)
 end
 
 function Library:RemoveESP(Player)
 	if Library.ESPObjects[Player] then
-		Library.ESPObjects[Player]:Destroy()
+		pcall(function() Library.ESPObjects[Player]:Destroy() end)
 		Library.ESPObjects[Player] = nil
 	end
 end
 
 function Library:ClearESP()
 	for Player, ESP in pairs(Library.ESPObjects) do
-		ESP:Destroy()
+		pcall(function() ESP:Destroy() end)
 	end
 	Library.ESPObjects = {}
 end
@@ -768,15 +839,20 @@ end
 function Library:ToggleTeamESP(Enabled)
 	Library:ClearESP()
 
+	for _, conn in ipairs(Library._teamEspConnections) do
+		pcall(function() conn:Disconnect() end)
+	end
+	Library._teamEspConnections = {}
+
 	if Enabled then
-		for _, Player in ipairs(game.Players:GetPlayers()) do
+		for _, Player in ipairs(Players:GetPlayers()) do
 			if Player ~= LocalPlayer and Player.Team then
 				Library:AddESP(Player, Player.Team.TeamColor.Color)
 			end
 		end
 
-		game.Players.PlayerAdded:Connect(function(Player)
-			Player:GetPropertyChangedSignal("Team"):Connect(function()
+		local conn = Players.PlayerAdded:Connect(function(Player)
+			local teamConn = Player:GetPropertyChangedSignal("Team"):Connect(function()
 				if Library.ESPObjects[Player] then
 					Library:RemoveESP(Player)
 				end
@@ -784,14 +860,17 @@ function Library:ToggleTeamESP(Enabled)
 					Library:AddESP(Player, Player.Team.TeamColor.Color)
 				end
 			end)
+			table.insert(Library._teamEspConnections, teamConn)
 		end)
+		table.insert(Library._teamEspConnections, conn)
 	end
 end
 
 -- ===== TELEPORT UTILITIES =====
 function Library:TeleportToSpawn()
 	local Char = Library:GetCharacter()
-	if Char then
+	local RootPart = Char and Char:FindFirstChild("HumanoidRootPart")
+	if RootPart then
 		local Spawn = workspace:FindFirstChildOfClass("SpawnLocation")
 		if Spawn then
 			Char:SetPrimaryPartCFrame(Spawn.CFrame + Vector3.new(0, 3, 0))
@@ -802,13 +881,13 @@ function Library:TeleportToSpawn()
 end
 
 function Library:GetPosition()
-	local Root = Library:GetHumanoidRootPart()
-	return Root and Root.Position or Vector3.new(0, 0, 0)
+	local RootPart = Library:GetHumanoidRootPart()
+	return RootPart and RootPart.Position or Vector3.new(0, 0, 0)
 end
 
 function Library:GetCFrame()
-	local Root = Library:GetHumanoidRootPart()
-	return Root and Root.CFrame or CFrame.new()
+	local RootPart = Library:GetHumanoidRootPart()
+	return RootPart and RootPart.CFrame or CFrame.new()
 end
 
 -- ===== NAMETAGS =====
@@ -821,12 +900,17 @@ function Library:AddNametag(Player, Text, Color)
 
 	Color = Color or Color3.fromRGB(16, 185, 129)
 
+	local char = Player.Character
+	if not char then return end
+	local head = char:FindFirstChild("Head")
+	if not head then return end
+
 	local Billboard = Instance.new("BillboardGui")
 	Billboard.Name = "ForestNametag"
 	Billboard.Size = UDim2.new(0, 200, 0, 40)
 	Billboard.StudsOffset = Vector3.new(0, 3, 0)
 	Billboard.AlwaysOnTop = true
-	Billboard.Adornee = Player.Character and Player.Character:FindFirstChild("Head")
+	Billboard.Adornee = head
 	Billboard.Parent = GUI
 
 	local Label = Instance.new("TextLabel")
@@ -845,20 +929,20 @@ end
 
 function Library:RemoveNametag(Player)
 	if Library.NametagObjects[Player] then
-		Library.NametagObjects[Player]:Destroy()
+		pcall(function() Library.NametagObjects[Player]:Destroy() end)
 		Library.NametagObjects[Player] = nil
 	end
 end
 
 function Library:ClearNametags()
 	for Player, Tag in pairs(Library.NametagObjects) do
-		Tag:Destroy()
+		pcall(function() Tag:Destroy() end)
 	end
 	Library.NametagObjects = {}
 end
 
 if getgenv then
-	getgenv().ForestUI = Library
+	pcall(function() getgenv().ForestUI = Library end)
 end
 
 return Library
