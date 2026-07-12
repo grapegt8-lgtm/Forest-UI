@@ -110,7 +110,6 @@ return function(Title, Desc, Parent, Hover)
 	Element:SetDesc(Desc)
 
 	if Hover then
-		local Themes = Root.Themes
 		local Motor, SetTransparency = Creator.SpringMotor(
 			Creator.GetThemeProperty("ElementTransparency"),
 			Element.Frame,
