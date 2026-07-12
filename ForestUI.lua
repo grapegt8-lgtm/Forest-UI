@@ -1793,7 +1793,7 @@ function Dialog:Create()
 		Title = Title or "Button"
 		Callback = Callback or function() end
 
-		local Button = ForestUI.require("Components.Button")("", NewDialog.ButtonHolder, true)
+		local Button = ForestUI.require("Components.Element")("", NewDialog.ButtonHolder, true)
 		Button.Title.Text = Title
 
 		for _, Btn in next, NewDialog.ButtonHolder:GetChildren() do
@@ -4773,8 +4773,8 @@ function Acrylic.init()
 	end
 
 	function Acrylic.Disable()
-		for _, effect in pairs(depthOfFieldDefaults) do
-			effect.Enabled = effect.enabled
+		for object, effect in pairs(depthOfFieldDefaults) do
+			object.Enabled = effect.enabled
 		end
 		baseEffect.Parent = nil
 	end

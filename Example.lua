@@ -3,7 +3,7 @@
     Shows all tabs, elements, and features
 ]]
 
-local ForestUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/grapegt8-lgtm/Forest-UI/main/src/init.lua"))()
+local ForestUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/grapegt8-lgtm/Forest-UI/main/ForestUI.lua"))()
 local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/grapegt8-lgtm/Forest-UI/main/Addons/SaveManager.lua"))()
 local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/grapegt8-lgtm/Forest-UI/main/Addons/InterfaceManager.lua"))()
 

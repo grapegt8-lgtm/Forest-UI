@@ -20,8 +20,8 @@ function Acrylic.init()
 	end
 
 	function Acrylic.Disable()
-		for _, effect in pairs(depthOfFieldDefaults) do
-			effect.Enabled = effect.enabled
+		for object, effect in pairs(depthOfFieldDefaults) do
+			object.Enabled = effect.enabled
 		end
 		baseEffect.Parent = nil
 	end

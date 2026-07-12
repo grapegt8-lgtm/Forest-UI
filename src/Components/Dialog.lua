@@ -142,7 +142,7 @@ function Dialog:Create()
 		Title = Title or "Button"
 		Callback = Callback or function() end
 
-		local Button = require(Root.Components.Button)("", NewDialog.ButtonHolder, true)
+		local Button = require(Root.Components.Element)("", NewDialog.ButtonHolder, true)
 		Button.Title.Text = Title
 
 		for _, Btn in next, NewDialog.ButtonHolder:GetChildren() do
