@@ -1,77 +1,70 @@
 --[[
     Forest UI - Updated
-    Emerald/Forest Green Script Hub UI Library
     Made by grapegt8-lgtm
-    
-    Usage:
-    local ForestUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/grapegt8-lgtm/Forest-UI/main/ForestUI.lua"))()
-    
-    MIT License
 ]]
+
+-- Try different HttpGet patterns for executor compatibility
+local httpGet = game.HttpGet and function(url) return game:HttpGet(url) end
+    or (HttpGet and function(url) return HttpGet(url) end)
+    or (syn and syn.request and function(url) return syn.request({Url=url, Method="GET"}).Body end)
+
+assert(httpGet, "Forest UI: No HttpGet available")
 
 local BASE = "https://raw.githubusercontent.com/grapegt8-lgtm/Forest-UI/main/src/"
 
 local function fetch(path)
-    local url = BASE .. path
-    local r = game:HttpGet(url)
-    assert(r and #r > 0, "Forest UI: Failed to fetch " .. path)
+    local ok, r = pcall(httpGet, BASE .. path)
+    assert(ok and r and #r > 0, "Failed to fetch: " .. path)
     return r
 end
 
 local ProtectGui = protectgui or (syn and syn.protect_gui) or function() end
-local Container = Instance.new("Folder")
-Container.Name = "ForestUI_Loader"
-Container.Parent = game:GetService("CoreGui")
-ProtectGui(Container)
+local C = Instance.new("Folder")
+C.Name = "FUI"
+C.Parent = game:GetService("CoreGui")
+ProtectGui(C)
 
-local function make(name, parent, src, class)
-    class = class or "ModuleScript"
-    local s = Instance.new(class)
+local function m(name, par, src, cls)
+    local s = Instance.new(cls or "ModuleScript")
     s.Name = name
     s.Source = src or ""
-    s.Parent = parent
+    s.Parent = par
     return s
 end
 
-local Root = make("src", Container, nil, "Folder")
+local R = m("src", C, nil, "Folder")
 
--- Themes
-local Themes = make("Themes", Root, nil, "Folder")
-for _, n in ipairs({"Forest","Dark","Darker","Light","Aqua","Amethyst","Rose"}) do
-    make(n, Themes, fetch("Themes/"..n..".lua"))
+local T = m("Themes", R, nil, "Folder")
+for _,n in ipairs({"Forest","Dark","Darker","Light","Aqua","Amethyst","Rose"}) do
+    m(n, T, fetch("Themes/"..n..".lua"))
 end
-make("init", Themes, fetch("Themes/init.lua"))
+m("init", T, fetch("Themes/init.lua"))
 
--- Flipper
-local Pkg = make("Packages", Root, nil, "Folder")
-local Flip = make("Flipper", Pkg, nil, "Folder")
-for _, n in ipairs({"init","BaseMotor","SingleMotor","GroupMotor","Spring","Instant","Linear","Signal","isMotor"}) do
-    make(n, Flip, fetch("Packages/Flipper/"..n..".lua"))
+local P = m("Packages", R, nil, "Folder")
+local F = m("Flipper", P, nil, "Folder")
+for _,n in ipairs({"init","BaseMotor","SingleMotor","GroupMotor","Spring","Instant","Linear","Signal","isMotor"}) do
+    m(n, F, fetch("Packages/Flipper/"..n..".lua"))
 end
 
--- Acrylic
-local Acry = make("Acrylic", Root, nil, "Folder")
-for _, n in ipairs({"init","AcrylicBlur","AcrylicPaint","CreateAcrylic","Utils"}) do
-    make(n, Acry, fetch("Acrylic/"..n..".lua"))
+local A = m("Acrylic", R, nil, "Folder")
+for _,n in ipairs({"init","AcrylicBlur","AcrylicPaint","CreateAcrylic","Utils"}) do
+    m(n, A, fetch("Acrylic/"..n..".lua"))
 end
 
--- Components
-local Comp = make("Components", Root, nil, "Folder")
-for _, n in ipairs({"Assets","Button","Dialog","Element","Notification","Section","Tab","Textbox","TitleBar","Window"}) do
-    make(n, Comp, fetch("Components/"..n..".lua"))
+local Co = m("Components", R, nil, "Folder")
+for _,n in ipairs({"Assets","Button","Dialog","Element","Notification","Section","Tab","Textbox","TitleBar","Window"}) do
+    m(n, Co, fetch("Components/"..n..".lua"))
 end
 
--- Elements
-local Elem = make("Elements", Root, nil, "Folder")
-for _, n in ipairs({"init","Button","Colorpicker","Dropdown","Input","Keybind","Paragraph","Slider","Toggle"}) do
-    make(n, Elem, fetch("Elements/"..n..".lua"))
+local E = m("Elements", R, nil, "Folder")
+for _,n in ipairs({"init","Button","Colorpicker","Dropdown","Input","Keybind","Paragraph","Slider","Toggle"}) do
+    m(n, E, fetch("Elements/"..n..".lua"))
 end
 
--- Top-level
-make("Icons", Root, fetch("Icons.lua"))
-make("Creator", Root, fetch("Creator.lua"))
-make("init", Root, fetch("init.lua"))
+m("Icons", R, fetch("Icons.lua"))
+m("Creator", R, fetch("Creator.lua"))
+m("init", R, fetch("init.lua"))
 
-local Library = require(Root.init)
-Container:Destroy()
+local Library = require(R.init)
+C:Destroy()
 return Library
