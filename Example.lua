@@ -3,9 +3,9 @@
     Shows all tabs, elements, and features
 ]]
 
-local ForestUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/YOUR_USERNAME/Forest-UI/main/ForestUI.lua"))()
-local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/YOUR_USERNAME/Forest-UI/main/Addons/SaveManager.lua"))()
-local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/YOUR_USERNAME/Forest-UI/main/Addons/InterfaceManager.lua"))()
+local ForestUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/grapegt8-lgtm/Forest-UI/main/src/init.lua"))()
+local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/grapegt8-lgtm/Forest-UI/main/Addons/SaveManager.lua"))()
+local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/grapegt8-lgtm/Forest-UI/main/Addons/InterfaceManager.lua"))()
 
 local Window = ForestUI:CreateWindow({
     Title = "Forest UI",
@@ -238,7 +238,7 @@ do
 
     CreditsSection:AddParagraph({
         Title = "Forest UI",
-        Content = "Your Name / Your Team"
+        Content = "grapegt8-lgtm"
     })
 
     CreditsSection:AddParagraph({

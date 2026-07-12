@@ -2,6 +2,8 @@
 
 Emerald/forest green script hub UI library for Roblox.
 
+Made by **grapegt8-lgtm**
+
 ## Features
 - **Emerald/Forest Theme** - Deep green color scheme
 - **RightShift Minimize** - Toggle UI with RightShift key
@@ -14,9 +16,9 @@ Emerald/forest green script hub UI library for Roblox.
 - **Smooth Animations** - Spring-based physics animations
 - **Placeholder Elements** - Ready-to-use toggles, sliders, buttons, etc.
 
-## Quick Start
+## Quick Start (Single Loadstring)
 ```lua
-local ForestUI = loadstring(game:HttpGet("YOUR_URL/releases/latest/download/ForestUI.lua"))()
+local ForestUI = loadstring(game:HttpGet("https://github.com/grapegt8-lgtm/Forest-UI/releases/latest/download/ForestUI.lua"))()
 
 local Window = ForestUI:CreateWindow({
     Title = "Forest UI",
@@ -34,6 +36,29 @@ local Tabs = {
 }
 
 Tabs.Main:AddToggle("MyToggle", { Title = "My Toggle", Default = false })
+```
+
+## Setup (For the repo owner)
+
+### 1. Upload to GitHub
+```bash
+cd Forest-UI
+git init
+git add .
+git commit -m "Forest UI v1.0.0"
+git remote add origin https://github.com/grapegt8-lgtm/Forest-UI.git
+git push -u origin main
+```
+
+### 2. Create Release
+1. Go to **Releases** > **Create a new release**
+2. Tag: `v1.0.0`
+3. Upload `ForestUI.lua` as release asset
+4. Publish
+
+### 3. Use It
+```lua
+local ForestUI = loadstring(game:HttpGet("https://github.com/grapegt8-lgtm/Forest-UI/releases/latest/download/ForestUI.lua"))()
 ```
 
 ## Tabs
@@ -57,6 +82,7 @@ Tabs.Main:AddToggle("MyToggle", { Title = "My Toggle", Default = false })
 | Rose | Pink |
 
 ## Credits
+- **grapegt8-lgtm** - Forest UI creator
 - **Fluent** by dawid-scripts (original library)
 - **Flipper** by Roblox (animation library)
 - **Lucide Icons** (icon set)
