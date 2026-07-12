@@ -119,12 +119,22 @@ return function(Config)
 		Size = Window.Size,
 		Position = Window.Position,
 		Parent = Config.Parent,
+		ClipsDescendants = true,
 	}, {
 		Window.AcrylicPaint.Frame,
 		Window.TabDisplay,
 		Window.ContainerCanvas,
 		TabFrame,
 		ResizeStartFrame,
+		New("UIStroke", {
+			Thickness = 1.5,
+			ThemeTag = {
+				Color = "Accent",
+			},
+		}),
+		New("UICorner", {
+			CornerRadius = UDim.new(0, 8),
+		}),
 	})
 
 	Window.TitleBar = require(script.Parent.TitleBar)({

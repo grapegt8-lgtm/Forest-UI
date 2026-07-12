@@ -37,7 +37,7 @@ function Element:New(Idx, Config)
 	local SliderDot = New("ImageLabel", {
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, -7, 0.5, 0),
-		Size = UDim2.fromOffset(14, 14),
+		Size = UDim2.fromOffset(16, 16),
 		Image = "http://www.roblox.com/asset/?id=12266946128",
 		ThemeTag = {
 			ImageColor3 = "Accent",
@@ -54,6 +54,7 @@ function Element:New(Idx, Config)
 
 	local SliderFill = New("Frame", {
 		Size = UDim2.new(0, 0, 1, 0),
+		BackgroundTransparency = 0.1,
 		ThemeTag = {
 			BackgroundColor3 = "Accent",
 		},
@@ -80,10 +81,10 @@ function Element:New(Idx, Config)
 	})
 
 	local SliderInner = New("Frame", {
-		Size = UDim2.new(1, 0, 0, 4),
+		Size = UDim2.new(1, 0, 0, 6),
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -10, 0.5, 0),
-		BackgroundTransparency = 0.4,
+		BackgroundTransparency = 0.3,
 		Parent = SliderFrame.Frame,
 		ThemeTag = {
 			BackgroundColor3 = "SliderRail",

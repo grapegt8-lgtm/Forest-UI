@@ -142,24 +142,50 @@ function Dialog:Create()
 		Title = Title or "Button"
 		Callback = Callback or function() end
 
-		local Button = require(Root.Components.Element)("", NewDialog.ButtonHolder, true)
-		Button.Title.Text = Title
+		local BtnFrame = New("TextButton", {
+			FontFace = Font.new(
+				"rbxasset://fonts/families/GothamSSm.json",
+				Enum.FontWeight.Medium,
+				Enum.FontStyle.Normal
+			),
+			Text = Title,
+			TextSize = 13,
+			TextColor3 = Color3.fromRGB(240, 240, 240),
+			Size = UDim2.new(1 / NewDialog.Buttons, -(((NewDialog.Buttons - 1) * 10) / NewDialog.Buttons), 0, 32),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 0.92,
+			Parent = NewDialog.ButtonHolder,
+			ThemeTag = {
+				TextColor3 = "Text",
+				BackgroundColor3 = "DialogButton",
+			},
+		}, {
+			New("UICorner", {
+				CornerRadius = UDim.new(0, 6),
+			}),
+			New("UIStroke", {
+				Transparency = 0.8,
+				ThemeTag = {
+					Color = "DialogButtonBorder",
+				},
+			}),
+		})
 
-		for _, Btn in next, NewDialog.ButtonHolder:GetChildren() do
-			if Btn:IsA("TextButton") then
-				Btn.Size =
-					UDim2.new(1 / NewDialog.Buttons, -(((NewDialog.Buttons - 1) * 10) / NewDialog.Buttons), 0, 32)
-			end
-		end
-
-		Creator.AddSignal(Button.Frame.MouseButton1Click, function()
-			require(Root):SafeCallback(Callback)
+		Creator.AddSignal(BtnFrame.MouseButton1Click, function()
+			ForestUI.require("_init"):SafeCallback(Callback)
 			pcall(function()
 				NewDialog:Close()
 			end)
 		end)
 
-		return Button
+		Creator.AddSignal(BtnFrame.MouseEnter, function()
+			BtnFrame.BackgroundTransparency = 0.82
+		end)
+		Creator.AddSignal(BtnFrame.MouseLeave, function()
+			BtnFrame.BackgroundTransparency = 0.92
+		end)
+
+		return BtnFrame
 	end
 
 	return NewDialog

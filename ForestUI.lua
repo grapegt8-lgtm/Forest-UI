@@ -1266,46 +1266,46 @@ return {
 	Name = "Forest",
 	Accent = Color3.fromRGB(16, 185, 129),
 
-	AcrylicMain = Color3.fromRGB(10, 20, 15),
-	AcrylicBorder = Color3.fromRGB(30, 60, 40),
-	AcrylicGradient = ColorSequence.new(Color3.fromRGB(15, 30, 20), Color3.fromRGB(10, 20, 15)),
+	AcrylicMain = Color3.fromRGB(8, 18, 12),
+	AcrylicBorder = Color3.fromRGB(25, 55, 35),
+	AcrylicGradient = ColorSequence.new(Color3.fromRGB(12, 28, 18), Color3.fromRGB(8, 18, 12)),
 	AcrylicNoise = 0.92,
 
-	TitleBarLine = Color3.fromRGB(25, 50, 35),
-	Tab = Color3.fromRGB(100, 160, 120),
+	TitleBarLine = Color3.fromRGB(22, 48, 32),
+	Tab = Color3.fromRGB(90, 150, 110),
 
-	Element = Color3.fromRGB(20, 35, 25),
-	ElementBorder = Color3.fromRGB(30, 60, 40),
-	InElementBorder = Color3.fromRGB(40, 75, 50),
-	ElementTransparency = 0.84,
+	Element = Color3.fromRGB(16, 30, 20),
+	ElementBorder = Color3.fromRGB(28, 52, 36),
+	InElementBorder = Color3.fromRGB(35, 65, 44),
+	ElementTransparency = 0.82,
 
-	ToggleSlider = Color3.fromRGB(20, 35, 25),
+	ToggleSlider = Color3.fromRGB(30, 48, 36),
 	ToggleToggled = Color3.fromRGB(16, 185, 129),
 
-	SliderRail = Color3.fromRGB(20, 35, 25),
+	SliderRail = Color3.fromRGB(30, 50, 36),
 
-	DropdownFrame = Color3.fromRGB(30, 55, 38),
-	DropdownHolder = Color3.fromRGB(12, 24, 17),
-	DropdownBorder = Color3.fromRGB(30, 55, 38),
-	DropdownOption = Color3.fromRGB(20, 35, 25),
+	DropdownFrame = Color3.fromRGB(26, 46, 32),
+	DropdownHolder = Color3.fromRGB(10, 20, 14),
+	DropdownBorder = Color3.fromRGB(28, 50, 34),
+	DropdownOption = Color3.fromRGB(18, 34, 22),
 
-	Keybind = Color3.fromRGB(20, 35, 25),
+	Keybind = Color3.fromRGB(22, 40, 28),
 
-	Input = Color3.fromRGB(30, 55, 38),
-	InputFocused = Color3.fromRGB(8, 16, 11),
+	Input = Color3.fromRGB(26, 46, 32),
+	InputFocused = Color3.fromRGB(6, 14, 9),
 	InputIndicator = Color3.fromRGB(16, 185, 129),
 
-	Dialog = Color3.fromRGB(14, 28, 19),
-	DialogHolder = Color3.fromRGB(10, 20, 15),
-	DialogHolderLine = Color3.fromRGB(8, 16, 12),
-	DialogButton = Color3.fromRGB(14, 28, 19),
-	DialogButtonBorder = Color3.fromRGB(30, 60, 40),
-	DialogBorder = Color3.fromRGB(30, 60, 40),
-	DialogInput = Color3.fromRGB(16, 32, 22),
+	Dialog = Color3.fromRGB(12, 24, 16),
+	DialogHolder = Color3.fromRGB(8, 18, 12),
+	DialogHolderLine = Color3.fromRGB(22, 48, 32),
+	DialogButton = Color3.fromRGB(18, 34, 24),
+	DialogButtonBorder = Color3.fromRGB(30, 56, 38),
+	DialogBorder = Color3.fromRGB(28, 52, 36),
+	DialogInput = Color3.fromRGB(14, 28, 18),
 	DialogInputLine = Color3.fromRGB(16, 185, 129),
 
-	Text = Color3.fromRGB(240, 255, 245),
-	SubText = Color3.fromRGB(160, 190, 170),
+	Text = Color3.fromRGB(235, 255, 240),
+	SubText = Color3.fromRGB(150, 185, 160),
 	Hover = Color3.fromRGB(16, 185, 129),
 	HoverChange = 0.04,
 }
@@ -1793,24 +1793,50 @@ function Dialog:Create()
 		Title = Title or "Button"
 		Callback = Callback or function() end
 
-		local Button = ForestUI.require("Components.Element")("", NewDialog.ButtonHolder, true)
-		Button.Title.Text = Title
+		local BtnFrame = New("TextButton", {
+			FontFace = Font.new(
+				"rbxasset://fonts/families/GothamSSm.json",
+				Enum.FontWeight.Medium,
+				Enum.FontStyle.Normal
+			),
+			Text = Title,
+			TextSize = 13,
+			TextColor3 = Color3.fromRGB(240, 240, 240),
+			Size = UDim2.new(1 / NewDialog.Buttons, -(((NewDialog.Buttons - 1) * 10) / NewDialog.Buttons), 0, 32),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 0.92,
+			Parent = NewDialog.ButtonHolder,
+			ThemeTag = {
+				TextColor3 = "Text",
+				BackgroundColor3 = "DialogButton",
+			},
+		}, {
+			New("UICorner", {
+				CornerRadius = UDim.new(0, 6),
+			}),
+			New("UIStroke", {
+				Transparency = 0.8,
+				ThemeTag = {
+					Color = "DialogButtonBorder",
+				},
+			}),
+		})
 
-		for _, Btn in next, NewDialog.ButtonHolder:GetChildren() do
-			if Btn:IsA("TextButton") then
-				Btn.Size =
-					UDim2.new(1 / NewDialog.Buttons, -(((NewDialog.Buttons - 1) * 10) / NewDialog.Buttons), 0, 32)
-			end
-		end
-
-		Creator.AddSignal(Button.Frame.MouseButton1Click, function()
-			ForestUI.require("_init"):SafeCallback(Callback)
+		Creator.AddSignal(BtnFrame.MouseButton1Click, function()
+			ForestUI.ForestUI.require(""_init""):SafeCallback(Callback)
 			pcall(function()
 				NewDialog:Close()
 			end)
 		end)
 
-		return Button
+		Creator.AddSignal(BtnFrame.MouseEnter, function()
+			BtnFrame.BackgroundTransparency = 0.82
+		end)
+		Creator.AddSignal(BtnFrame.MouseLeave, function()
+			BtnFrame.BackgroundTransparency = 0.92
+		end)
+
+		return BtnFrame
 	end
 
 	return NewDialog
@@ -2821,12 +2847,22 @@ return function(Config)
 		Size = Window.Size,
 		Position = Window.Position,
 		Parent = Config.Parent,
+		ClipsDescendants = true,
 	}, {
 		Window.AcrylicPaint.Frame,
 		Window.TabDisplay,
 		Window.ContainerCanvas,
 		TabFrame,
 		ResizeStartFrame,
+		New("UIStroke", {
+			Thickness = 1.5,
+			ThemeTag = {
+				Color = "Accent",
+			},
+		}),
+		New("UICorner", {
+			CornerRadius = UDim.new(0, 8),
+		}),
 	})
 
 	Window.TitleBar = ForestUI.require("Components.TitleBar")({
@@ -4518,7 +4554,7 @@ function Element:New(Idx, Config)
 	local SliderDot = New("ImageLabel", {
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, -7, 0.5, 0),
-		Size = UDim2.fromOffset(14, 14),
+		Size = UDim2.fromOffset(16, 16),
 		Image = "http://www.roblox.com/asset/?id=12266946128",
 		ThemeTag = {
 			ImageColor3 = "Accent",
@@ -4535,6 +4571,7 @@ function Element:New(Idx, Config)
 
 	local SliderFill = New("Frame", {
 		Size = UDim2.new(0, 0, 1, 0),
+		BackgroundTransparency = 0.1,
 		ThemeTag = {
 			BackgroundColor3 = "Accent",
 		},
@@ -4561,10 +4598,10 @@ function Element:New(Idx, Config)
 	})
 
 	local SliderInner = New("Frame", {
-		Size = UDim2.new(1, 0, 0, 4),
+		Size = UDim2.new(1, 0, 0, 6),
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -10, 0.5, 0),
-		BackgroundTransparency = 0.4,
+		BackgroundTransparency = 0.3,
 		Parent = SliderFrame.Frame,
 		ThemeTag = {
 			BackgroundColor3 = "SliderRail",
@@ -4671,7 +4708,7 @@ function Element:New(Idx, Config)
 
 	local ToggleCircle = New("ImageLabel", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Size = UDim2.fromOffset(14, 14),
+		Size = UDim2.fromOffset(16, 16),
 		Position = UDim2.new(0, 2, 0.5, 0),
 		Image = "http://www.roblox.com/asset/?id=12266946128",
 		ImageTransparency = 0.5,
@@ -4688,7 +4725,7 @@ function Element:New(Idx, Config)
 	})
 
 	local ToggleSlider = New("Frame", {
-		Size = UDim2.fromOffset(36, 18),
+		Size = UDim2.fromOffset(40, 20),
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -10, 0.5, 0),
 		Parent = ToggleFrame.Frame,
@@ -4718,7 +4755,7 @@ function Element:New(Idx, Config)
 		TweenService:Create(
 			ToggleCircle,
 			TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-			{ Position = UDim2.new(0, Toggle.Value and 19 or 2, 0.5, 0) }
+			{ Position = UDim2.new(0, Toggle.Value and 21 or 2, 0.5, 0) }
 		):Play()
 		TweenService:Create(
 			ToggleSlider,
