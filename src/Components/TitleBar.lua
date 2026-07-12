@@ -1,7 +1,11 @@
+local UserInputService = game:GetService("UserInputService")
+local Mouse = game:GetService("Players").LocalPlayer:GetMouse()
+local Camera = game:GetService("Workspace").CurrentCamera
+
 local Root = script.Parent.Parent
-local Assets = require(script.Parent.Assets)
-local Creator = require(Root.Creator)
 local Flipper = require(Root.Packages.Flipper)
+local Creator = require(Root.Creator)
+local Assets = require(script.Parent.Assets)
 
 local New = Creator.New
 local AddSignal = Creator.AddSignal
@@ -67,7 +71,7 @@ return function(Config)
 	end
 
 	TitleBar.Frame = New("Frame", {
-		Size = UDim2.new(1, 0, 0, 44),
+		Size = UDim2.new(1, 0, 0, 42),
 		BackgroundTransparency = 1,
 		Parent = Config.Parent,
 	}, {
@@ -80,27 +84,16 @@ return function(Config)
 				Padding = UDim.new(0, 5),
 				FillDirection = Enum.FillDirection.Horizontal,
 				SortOrder = Enum.SortOrder.LayoutOrder,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-			}),
-			New("Frame", {
-				Size = UDim2.new(0, 3, 1, -8),
-				BackgroundColor3 = Color3.fromRGB(16, 185, 129),
-				LayoutOrder = 0,
-			}, {
-				New("UICorner", {
-					CornerRadius = UDim.new(1, 0),
-				}),
 			}),
 			New("TextLabel", {
 				RichText = true,
 				Text = Config.Title,
-				LayoutOrder = 1,
 				FontFace = Font.new(
-					"rbxassetid://12187365364",
-					Enum.FontWeight.Bold,
+					"rbxasset://fonts/families/GothamSSm.json",
+					Enum.FontWeight.Regular,
 					Enum.FontStyle.Normal
 				),
-				TextSize = 13,
+				TextSize = 12,
 				TextXAlignment = "Left",
 				TextYAlignment = "Center",
 				Size = UDim2.fromScale(0, 1),
@@ -113,26 +106,25 @@ return function(Config)
 			New("TextLabel", {
 				RichText = true,
 				Text = Config.SubTitle,
-				LayoutOrder = 2,
-				TextTransparency = 0.3,
+				TextTransparency = 0.4,
 				FontFace = Font.new(
-					"rbxassetid://12187365364",
-					Enum.FontWeight.Medium,
+					"rbxasset://fonts/families/GothamSSm.json",
+					Enum.FontWeight.Regular,
 					Enum.FontStyle.Normal
 				),
-				TextSize = 11,
+				TextSize = 12,
 				TextXAlignment = "Left",
 				TextYAlignment = "Center",
 				Size = UDim2.fromScale(0, 1),
 				AutomaticSize = Enum.AutomaticSize.X,
 				BackgroundTransparency = 1,
 				ThemeTag = {
-					TextColor3 = "SubText",
+					TextColor3 = "Text",
 				},
 			}),
 		}),
 		New("Frame", {
-			BackgroundTransparency = 0.6,
+			BackgroundTransparency = 0.5,
 			Size = UDim2.new(1, 0, 0, 1),
 			Position = UDim2.new(0, 0, 1, 0),
 			ThemeTag = {

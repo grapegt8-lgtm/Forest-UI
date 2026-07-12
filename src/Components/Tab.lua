@@ -45,12 +45,12 @@ function TabModule:New(Title, Icon, Parent)
 		Icon = Library:GetIcon(Icon)
 	end
 
-	if Icon == "" or nil then
+	if Icon == "" or Icon == nil then
 		Icon = nil
 	end
 
 	Tab.Frame = New("TextButton", {
-		Size = UDim2.new(1, -8, 0, 36),
+		Size = UDim2.new(1, 0, 0, 34),
 		BackgroundTransparency = 1,
 		Parent = Parent,
 		ThemeTag = {
@@ -62,17 +62,17 @@ function TabModule:New(Title, Icon, Parent)
 		}),
 		New("TextLabel", {
 			AnchorPoint = Vector2.new(0, 0.5),
-			Position = Icon and UDim2.new(0, 32, 0.5, 0) or UDim2.new(0, 12, 0.5, 0),
+			Position = Icon and UDim2.new(0, 30, 0.5, 0) or UDim2.new(0, 12, 0.5, 0),
 			Text = Title,
 			RichText = true,
 			TextColor3 = Color3.fromRGB(255, 255, 255),
 			TextTransparency = 0,
 			FontFace = Font.new(
-				"rbxassetid://12187365364",
-				Enum.FontWeight.Medium,
+				"rbxasset://fonts/families/GothamSSm.json",
+				Enum.FontWeight.Regular,
 				Enum.FontStyle.Normal
 			),
-			TextSize = 13,
+			TextSize = 12,
 			TextXAlignment = "Left",
 			TextYAlignment = "Center",
 			Size = UDim2.new(1, -12, 1, 0),
@@ -84,7 +84,7 @@ function TabModule:New(Title, Icon, Parent)
 		New("ImageLabel", {
 			AnchorPoint = Vector2.new(0, 0.5),
 			Size = UDim2.fromOffset(16, 16),
-			Position = UDim2.new(0, 10, 0.5, 0),
+			Position = UDim2.new(0, 8, 0.5, 0),
 			BackgroundTransparency = 1,
 			Image = Icon and Icon or nil,
 			ThemeTag = {
